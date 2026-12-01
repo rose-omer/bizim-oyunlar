@@ -192,6 +192,22 @@ export const GAMES = [
     players: '1–2',
     minutes: '10–15 dk',
   },
+  {
+    id: 'birdenona',
+    title: "1'den 10'a",
+    emoji: '📡',
+    desc: 'Gizli sayına uyan bir ipucu ver, sevgilin sayıyı tahmin etsin. Ortak puan, aynı frekans.',
+    players: '2',
+    minutes: '10–20 dk',
+  },
+  {
+    id: 'benkimim',
+    title: 'Ben Kimim?',
+    emoji: '🕵️',
+    desc: 'Kendi gizli kimliğini evet/hayır sorularıyla bul. Az soruda bulan kazanır.',
+    players: '2',
+    minutes: '10–20 dk',
+  },
 ];
 
 export function gameById(id) {

@@ -1,5 +1,5 @@
 // Derin Sohbet — saf durum makinesi. DOM'a dokunmaz.
-// Üç aşama (Tanışma → Yakınlık → Derin). Her soruyu ikisi de sözlü cevaplar:
+// Dört aşama (Tanışma → Yakınlık → Derin → Aşk). Her soruyu ikisi de sözlü cevaplar:
 // önce `first` okur ve cevaplar, "Sıra sende" ile diğeri cevaplar, sonra yeni soru;
 // yeni soruyu öbürü başlatır. Aşama bitince ara ekranı: ikisi de "Hazırım" der.
 // Eylemler: seat, config {per?, from?}, start {seed}, pass {by, idx, half}, skip {idx},

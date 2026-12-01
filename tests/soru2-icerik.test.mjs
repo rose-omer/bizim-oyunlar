@@ -71,16 +71,16 @@ test('hicyaptin: en az 150 ifade, 3 seviye, her seviye en büyük tur sayısın�
   }
 });
 
-test('derin: 3 aşama, her aşamada tam 36 özgün soru; toplam 108', () => {
-  assert.equal(ASAMALAR.length, 3);
-  assert.deepEqual(ASAMALAR.map((a) => a.ad), ['Tanışma', 'Yakınlık', 'Derin']);
+test('derin: 4 aşama, her aşamada tam 36 özgün soru; toplam 144', () => {
+  assert.equal(ASAMALAR.length, 4);
+  assert.deepEqual(ASAMALAR.map((a) => a.ad), ['Tanışma', 'Yakınlık', 'Derin', 'Aşk']);
   for (const a of ASAMALAR) {
     assert.equal(a.sorular.length, 36, `${a.ad}: ${a.sorular.length}`);
     assert.ok(filled(a.ad) && filled(a.aciklama));
   }
-  checkList('derin', SORULAR, { min: 108 });
-  assert.equal(SORULAR.length, 108);
-  for (const st of [0, 1, 2]) assert.equal(SORULAR.filter((q) => q.stage === st).length, 36);
+  checkList('derin', SORULAR, { min: 144 });
+  assert.equal(SORULAR.length, 144);
+  for (const st of [0, 1, 2, 3]) assert.equal(SORULAR.filter((q) => q.stage === st).length, 36);
 });
 
 test('derin: her aşama arası en az bir nazik görev; boş ve PG-13 dışı yok', () => {

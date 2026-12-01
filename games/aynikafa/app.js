@@ -7,7 +7,10 @@ import {
   boot, h, createView, partnerName, absenceText, lockChoice, seg,
   loadingScreen, createEnding, endActions,
 } from '../_soru/view.js';
-import { reduce, initialState, COUNTS, PICK_MS, pairOf, result } from './logic.js';
+import {
+  reduce, initialState, COUNTS, PICK_MS, pairOf, result, KATEGORILER, dilimOf,
+} from './logic.js';
+import { carkSahnesi, turAcisi } from './cark.js';
 
 const NS = 'aynikafa';
 const REVEAL_MS = 2600;
@@ -54,6 +57,7 @@ function render(s, c) {
   const canAct = c.isHost || c.partnerHere;
   let node;
   if (s.phase === 'setup') node = setupView(s, c, canAct);
+  else if (s.phase === 'spin') node = spinView(s, c, canAct);
   else if (s.phase === 'pick') node = pickView(s, c, canAct, fresh);
   else if (s.phase === 'reveal') node = revealView(s, c, canAct, fresh);
   else node = endView(s, c);
@@ -111,9 +115,10 @@ function tick() {
     return;
   }
   const paused = !c.partnerHere;
-  const left = paused ? PICK_MS : Math.max(0, s.deadline + c.offset - Date.now());
+  const donuyor = spinKalan(s, c) > 0;
+  const left = paused ? PICK_MS : Math.min(PICK_MS, Math.max(0, s.deadline + c.offset - Date.now()));
   const sec = Math.ceil(left / 1000);
-  el.querySelector('.ak-sec').textContent = paused ? '⏸' : String(sec);
+  el.querySelector('.ak-sec').textContent = paused ? '⏸' : donuyor ? '🎡' : String(sec);
   el.style.setProperty('--left', (left / PICK_MS).toFixed(3));
   el.dataset.low = String(!paused && sec <= 3);
   if (!paused && sec !== lastSec && sec > 0 && sec <= 3 && s.picks[c.mySeat] === null) sfx('tick');
@@ -171,6 +176,15 @@ function setupView(s, c, canAct) {
         disabled: !canAct,
         onPick: (count) => act({ type: 'config', count }),
       }),
+      seg({
+        label: 'Mod',
+        keyPrefix: 'mod',
+        options: [{ value: 'klasik', label: 'Klasik' }, { value: 'cark', label: 'Çark 🎡' }],
+        value: s.cark ? 'cark' : 'klasik',
+        disabled: !canAct,
+        onPick: (m) => act({ type: 'config', cark: m === 'cark' }),
+      }),
+      s.cark ? h('p', { class: 'muted ak-note' }, 'Her turda çarkı çevirin; çark hangi kategoride durursa soru oradan gelir.') : null,
       h('button', {
         type: 'button',
         class: 'btn primary wide',
@@ -180,13 +194,48 @@ function setupView(s, c, canAct) {
       }, 'Başlayalım')));
 }
 
+/** Çarkın kalan dönme süresi (ms, yerel saat). Çark modu değilse 0. */
+function spinKalan(s, c) {
+  if (!s.cark || s.phase !== 'pick') return 0;
+  return Math.max(0, (s.spinUntil || 0) + c.offset - Date.now());
+}
+
+let spinTimer = 0;
+
+function carkOf(s, c) {
+  const dilim = dilimOf(s.qs[s.round]);
+  const kalanMs = s.phase === 'pick' ? spinKalan(s, c) : 0;
+  return carkSahnesi({
+    dilimler: KATEGORILER,
+    aci: s.phase === 'spin' ? 0 : turAcisi(s.seed, s.round, dilim, KATEGORILER.length),
+    kalanMs,
+    kazanan: s.phase === 'spin' ? -1 : dilim,
+  });
+}
+
+function spinView(s, c, canAct) {
+  view.say(`Tur ${s.round + 1}. Çarkı çevirin.`);
+  return h('section', { class: 'soru-screen' },
+    topBar(s),
+    carkOf(s, c),
+    h('button', {
+      type: 'button',
+      class: 'btn primary wide',
+      dataset: { k: 'spin' },
+      disabled: !canAct || undefined,
+      onclick: () => act({ type: 'spin' }),
+    }, 'Çarkı çevir 🎡'),
+    h('p', { class: 'muted ak-note' }, 'İkinizden biri çevirsin; çark ikinizde de aynı yerde durur.'));
+}
+
 function topBar(s) {
   const pair = pairOf(s.qs[s.round]);
   const done = s.round + (s.phase === 'reveal' ? 1 : 0);
+  const gizli = s.phase === 'spin';
   return [
     h('div', { class: 'soru-top' },
       h('span', { class: 'chip' }, `Tur ${s.round + 1}/${s.qs.length}`),
-      h('span', { class: 'chip accent' }, pair?.cat || ''),
+      gizli ? null : h('span', { class: 'chip accent' }, pair?.cat || ''),
       h('span', { class: 'chip' }, `Uyum ${s.matches}/${done}`)),
     h('div', { class: 'soru-progress', 'aria-hidden': 'true', vars: { '--p': `${Math.round((100 * done) / s.qs.length)}%` } }, h('span')),
   ];
@@ -198,6 +247,17 @@ function pickView(s, c, canAct, fresh) {
   const pair = pairOf(s.qs[s.round]) || { a: '?', b: '?' };
   const mine = s.picks[me];
   const theirs = s.picks[1 - me];
+  const kalan = spinKalan(s, c);
+  clearTimeout(spinTimer);
+  if (kalan > 0) {
+    // Çark durunca seçimleri aç.
+    spinTimer = setTimeout(() => render(sync.state, sync.ctx()), kalan + 30);
+    view.say('Çark dönüyor…');
+    return h('section', { class: 'soru-screen' },
+      topBar({ ...s, phase: 'spin' }),
+      carkOf(s, c),
+      h('p', { class: 'soru-status soru-wait' }, 'Çark dönüyor… 🎡'));
+  }
 
   let status;
   if (mine === null && theirs === null) status = 'İlk aklına gelen! ⚡';

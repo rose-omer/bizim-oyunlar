@@ -128,3 +128,32 @@ test('restart kurulumu açar; yeni oyun önceki ikilileri tekrar etmez', () => {
   assert.equal(s.matches, 0);
   assert.deepEqual(s.log, []);
 });
+
+test('çark modu: her tur çevirmeyle açılır; çark dönerken seçim yok, süre çark durunca başlar', async () => {
+  const { SPIN_MS, KATEGORILER, dilimOf } = await import('../games/aynikafa/logic.js');
+  let s = reduce(initialState({ players: P, count: 10 }), { type: 'config', cark: true });
+  assert.equal(s.cark, true);
+  assert.equal(reduce(s, { type: 'config', cark: true }), s);
+  s = reduce(s, { type: 'start', seed: 7, now: T0 });
+  assert.equal(s.phase, 'spin');
+  assert.equal(reduce(s, { type: 'pick', by: 0, choice: 'a', now: T0 }), s);
+
+  s = reduce(s, { type: 'spin', now: T0 });
+  assert.equal(s.phase, 'pick');
+  assert.equal(s.spinUntil, T0 + SPIN_MS);
+  assert.equal(s.deadline, T0 + SPIN_MS + PICK_MS);
+  assert.equal(reduce(s, { type: 'pick', by: 0, choice: 'a', now: T0 + 100 }), s, 'çark dönerken seçim yok');
+  assert.equal(reduce(s, { type: 'spin', now: T0 }), s);
+
+  s = reduce(s, { type: 'pick', by: 0, choice: 'a', now: T0 + SPIN_MS + 1 });
+  s = reduce(s, { type: 'pick', by: 1, choice: 'a', now: T0 + SPIN_MS + 2 });
+  assert.equal(s.phase, 'reveal');
+  s = reduce(s, { type: 'next', round: 0, now: T0 + 9000 });
+  assert.equal(s.phase, 'spin');
+  assert.equal(s.round, 1);
+  assert.equal(KATEGORILER[dilimOf(s.qs[1])], pairOf(s.qs[1]).cat, 'çark ikilinin kategorisinde durur');
+
+  const r = reduce(s, { type: 'restart' });
+  assert.equal(r.phase, 'setup');
+  assert.equal(r.cark, true, 'mod korunur');
+});

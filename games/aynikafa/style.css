@@ -86,3 +86,24 @@
 @media (prefers-reduced-motion: reduce) {
   .ak-bar > span { transition: none; }
 }
+
+/* Çark modu: kategori çarkı (renkler Karar Çarkı ile aynı). */
+.ak-sahne { position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 8px auto 4px; }
+.ak-cark { display: block; width: 100%; height: 100%; overflow: visible; }
+.ak-donen { will-change: transform; }
+.ak-dilim { stroke: var(--surface); stroke-width: 1.2; stroke-linejoin: round; }
+.ak-dilim[data-renk='1'] { fill: var(--tint-1); }
+.ak-dilim[data-renk='2'] { fill: var(--tint-2); }
+.ak-dilim[data-renk='3'] { fill: var(--tint-3); }
+.ak-dilim[data-renk='4'] { fill: var(--tint-4); }
+.ak-dilim[data-renk='5'] { fill: var(--tint-5); }
+.ak-dilim[data-renk='6'] { fill: var(--tint-6); }
+.ak-dilim[data-kazanan] { fill: var(--accent); }
+.ak-etiket { fill: var(--text); font-family: var(--font-body); font-weight: 750; pointer-events: none; }
+.ak-halka { fill: none; stroke: var(--accent); stroke-width: 6; }
+.ak-gobek { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+.ak-ibre {
+  position: absolute; top: -8px; left: 50%; z-index: 1; width: 0; height: 0; transform: translateX(-50%);
+  border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 26px solid var(--plum, var(--accent));
+  filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--text) 30%, transparent));
+}

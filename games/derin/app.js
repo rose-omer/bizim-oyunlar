@@ -112,7 +112,7 @@ function candle(big = false) {
     h('span', { class: 'dr-wax' }));
 }
 
-/** Üç aşama göstergesi. current = şimdiki aşama; doneUpTo = biten aşamalar bu sayının altında. */
+/** Aşama göstergesi. current = şimdiki aşama; doneUpTo = biten aşamalar bu sayının altında. */
 function stages(current, { from = 0, done = false } = {}) {
   return h('ol', { class: 'dr-stages', 'aria-label': 'Aşamalar' },
     ASAMALAR.map((a, i) => {
@@ -157,7 +157,7 @@ function setupView(s, c, canAct) {
       candle(true),
       h('h1', { class: 'title' }, 'Derin Sohbet'),
       h('p', { class: 'subtitle' },
-        'Üç aşamada gittikçe derinleşen sorular. Sırayla soruyu sesli okuyun, cevaplayın ve "Sıra sende" deyin. Acele yok; istemediğiniz soruyu atlayın.')),
+        'Dört aşamada gittikçe derinleşen sorular. Sırayla soruyu sesli okuyun, cevaplayın ve "Sıra sende" deyin. Acele yok; istemediğiniz soruyu atlayın.')),
     h('ul', { class: 'dr-path' },
       ASAMALAR.map((a, i) => h('li', { class: 'dr-path-item', dataset: { on: String(i >= s.from) } },
         h('span', { class: 'dr-path-name' }, a.ad),

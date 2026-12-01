@@ -9,6 +9,7 @@ import {
 import { TEMALAR } from './temalar.js';
 import * as L from './logic.js';
 import * as AI from './hakem.js';
+import { anahtarKarti as ortakAnahtarKarti } from '../_soru/yz-kart.js';
 
 const NS = 'yirmi';
 const ARTIS = [1, 2, 5];
@@ -19,7 +20,6 @@ view.show(loadingScreen('Bağlanıyor…'), 'boot');
 const { room, roomId, hostId, isHost, solo } = await boot({ ns: NS, allowSolo: true, waitText: 'Sevgilini bekliyoruz 💸' });
 const ending = createEnding();
 let prev = null;
-let girilenAnahtar = ''; // yeniden çizimde yazılan kaybolmasın (yalnız bellek)
 let konu = '';
 let mesgul = false; // yapay zekâ isteği sürüyor
 // Fotoğraf atıfları (Openverse: CC0, kamu malı, CC BY). Yüklenemezse atıf satırı çıkmaz.
@@ -85,32 +85,7 @@ function effects(p, s, c) {
 // ---- Parçalar ----
 
 function anahtarKarti() {
-  if (AI.anahtarVar()) {
-    return h('div', { class: 'card stack yr-key' },
-      h('p', { class: 'yr-key-ok' }, '🔑 Yapay zekâ anahtarı bu sekmede hazır.'),
-      h('button', {
-        type: 'button', class: 'btn small', dataset: { k: 'key-del' },
-        onclick: () => { AI.anahtarSil(); toast('Anahtar silindi.'); yeniden(); },
-      }, 'Anahtarı sil'));
-  }
-  const input = h('input', {
-    type: 'password', class: 'input', id: 'yr-key', autocomplete: 'off', spellcheck: 'false',
-    placeholder: 'sk-ant-…', value: girilenAnahtar, dataset: { k: 'key-in' },
-    oninput: (e) => { girilenAnahtar = e.target.value; },
-  });
-  return h('div', { class: 'card stack yr-key' },
-    h('label', { class: 'soru-label', for: 'yr-key' }, '🔑 Yapay zekâ anahtarı (isteğe bağlı)'),
-    input,
-    h('p', { class: 'yr-note' }, 'Anahtar yalnız bu telefonda, sayfa açıkken durur. Hiçbir yere kaydedilmez, sevgiline de gitmez. Sayfa kapanınca silinir.'),
-    h('button', {
-      type: 'button', class: 'btn small', dataset: { k: 'key-save' },
-      onclick: () => {
-        if (!AI.anahtarKoy(girilenAnahtar)) { toast('Önce anahtarı yaz.'); return; }
-        girilenAnahtar = '';
-        toast('Anahtar hazır 🔑');
-        yeniden();
-      },
-    }, 'Bu oturumda kullan'));
+  return ortakAnahtarKarti(yeniden);
 }
 
 function temaUretKarti(canAct) {

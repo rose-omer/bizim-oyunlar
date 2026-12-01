@@ -247,3 +247,7 @@
   .soru-in, .soru-flip, .soru-pop, .soru-wait { animation: none; }
   .soru-progress > span { transition: none; }
 }
+
+/* Yapay zekâ anahtarı kartı (yz-kart.js). */
+.yz-note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.yz-key-ok { margin: 0; font-weight: 600; }

@@ -216,6 +216,14 @@ export const GAMES = [
     players: '1–2',
     minutes: '10–40 dk',
   },
+  {
+    id: 'espri',
+    title: 'Espri Ustası',
+    emoji: '😂',
+    desc: 'Aynı soruya ikiniz de gizlice en komik cevabı yazın. Turu yapay zekâ hakemi ya da siz verin.',
+    players: '2',
+    minutes: '10–20 dk',
+  },
 ];
 
 export function gameById(id) {

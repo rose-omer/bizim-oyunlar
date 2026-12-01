@@ -14,9 +14,9 @@ Adres: https://rose-omer.github.io/bizim-oyunlar/
   (ölçüler, sevdikleri, alerjiler), **Karar Çarkı**, **Not Bırak** (yazı, çizim, fotoğraf), **Konum** (canlı konum, mesafe),
   **Sohbet Özetimiz** (WhatsApp sohbeti dışa aktarımından özet).
 - **Yavrumuz:** birlikte baktığınız sanal yavru; yumurtayı ikiniz ısıtırsınız, çatlayınca besler, oynar, yıkar, uyutursunuz; bakımla büyür.
-- **Oyunlar (27):** Yapboz, Beni Ne Kadar Tanıyorsun, Aynı Kafa, Doğruluk mu Cesaret mi, Hafıza, Çiz Bakalım,
+- **Oyunlar (28):** Yapboz, Beni Ne Kadar Tanıyorsun, Aynı Kafa, Doğruluk mu Cesaret mi, Hafıza, Çiz Bakalım,
   Kim Daha Çok, Hiç Yaptın mı, Derin Sohbet, Dama, Tavla, Dört Taş, XOX, Amiral Battı, Satranç, Pişti, Mangala, Kutu Kapmaca,
-  Reversi, Birlikte Hikâye, Kelime Zinciri, Kelime Düellosu, Birlikte Sudoku, 20$ Challenge (yapay zekâ hakemli açık artırma), 1'den 10'a, Ben Kimim?, Aşk Destesi.
+  Reversi, Birlikte Hikâye, Kelime Zinciri, Kelime Düellosu, Birlikte Sudoku, 20$ Challenge (yapay zekâ hakemli açık artırma), 1'den 10'a, Ben Kimim?, Aşk Destesi, Espri Ustası (yapay zekâ hakemli).
 - **Güvenlik:** her cihaz odaya onayla girer (Ayarlar › Cihazlar); tek kullanımlık davet linki; kurtarma kodu.
 - **Ayarlar:** profil, başlangıç tarihi, PIN kilidi, tema, bildirim, yedek indirme ve geri yükleme.
 - **Güncelleme:** açık uygulama yeni yayını kendiliğinden alır. Android ana ekran widget'ı (gün sayacı).

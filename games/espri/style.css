@@ -1,0 +1,11 @@
+@import url('../_soru/soru.css');
+
+/* Espri Ustası: cevap kutusu, açılan cevaplar, hakem yorumu. */
+.input.es-cevap { min-height: 5.5rem; resize: vertical; font: inherit; }
+.es-cevaplar { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+.es-cevap-kart { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; border: 2px solid var(--line); }
+.es-cevap-kart.es-kazanan { border-color: var(--accent); }
+.es-metin { margin: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.es-yorum { margin: 0; font-style: italic; }
+.es-oylar { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem; }
+.es-liste li { display: grid; gap: 0.2rem; }

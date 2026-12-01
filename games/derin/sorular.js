@@ -1,4 +1,4 @@
-// Derin Sohbet soruları: üç aşama, her aşamada 36 özgün soru (kendi metnimiz).
+// Derin Sohbet soruları: dört aşama, her aşamada 36 özgün soru (kendi metnimiz).
 // Sırayla sesli okunur ve cevaplanır; ikiniz de cevaplarsınız. Acele yok, atlamak serbest.
 // id = aşama harfi + sıra; yeni soruyu listenin SONUNA ekle (id'ler kaymasın).
 
@@ -132,6 +132,49 @@ export const ASAMALAR = [
       'Bu sohbetten sonra bana ne söylemek istersin?',
     ],
   },
+  {
+    id: 'ask',
+    ad: 'Aşk',
+    aciklama: 'Sevgiyi ve bizi konuşan sorular',
+    sorular: [
+      'Bana karşı hislerinin değiştiği o anı hatırlıyor musun?',
+      'Seni sevdiğimi en çok hangi küçük hareketimden anlıyorsun?',
+      'Bende kimsenin fark etmediği ama senin çok sevdiğin bir şey var mı?',
+      'Birlikte olduğumuz için en şanslı hissettiğin an hangisiydi?',
+      'Sence birbirimize en çok hangi konuda iyi geliyoruz?',
+      'Bana sarıldığında aklından neler geçiyor?',
+      'Aşkımız bir mevsim olsaydı hangisi olurdu, neden?',
+      'Hikâyemizde baştan yaşamak istediğin bir gün hangisi?',
+      'Benim hangi gülüşümü ya da bakışımı en çok seviyorsun?',
+      'Bana güvenmeni kolaylaştıran şey ne oldu?',
+      'Benden duymayı en çok sevdiğin cümle hangisi?',
+      'Birlikte sessiz kaldığımız anlarda neler hissediyorsun?',
+      'Beraber yaşlandığımızı düşününce aklına hangi sahne geliyor?',
+      'Bende sana evini hatırlatan bir şey var mı?',
+      'Benim için yapmaktan en çok keyif aldığın şey ne?',
+      'Hangi anımızı düşündüğünde hâlâ yüzün kızarıyor?',
+      'En çok hangisi sana iyi gelir: el tutmak mı, sarılmak mı, başka bir şey mi?',
+      'Bir gün bana sürpriz yapacak olsan ne planlardın?',
+      'İlişkimizde takdir ettiğin ama henüz dile getirmediğin şey ne?',
+      'Sence aşkımızı diğerlerinden farklı kılan ne?',
+      'Birlikte kurmak istediğin küçük bir gelenek var mı?',
+      'On yıl sonra bir akşamımızın nasıl geçmesini isterdin?',
+      'Seni gülümseten tuhaf ama tatlı alışkanlıklarımdan biri hangisi?',
+      'Uzak olduğumuz zamanlarda sevgini nasıl canlı tutuyorsun?',
+      'Hangi zor anımızda birbirimize daha çok bağlandığımızı düşünüyorsun?',
+      'İlk buluşmamızdan aklında kalan en küçük ayrıntı ne?',
+      'Sana bir mektup yazsam ilk neyi okumak isterdin?',
+      'Beni tek bir kelimeyle anlatman gerekse hangisini seçerdin?',
+      'Bende sana güç veren bir yan var mı?',
+      'Sevgimizi büyütmek için birlikte neyi daha sık yapmalıyız?',
+      'Romantik bulduğun ama bana hiç söylemediğin bir hayal var mı?',
+      'Seninle dans etsek hangi şarkı çalsın isterdin?',
+      'Birbirimize verdiğimiz sözlerden hangisi senin için en değerli?',
+      'Kendini yanımda en çok hangi anlarda güvende hissediyorsun?',
+      'Hayallerimizden hangisine şimdi bir adım atabiliriz?',
+      'Şu an sevgini tek bir cümleyle anlatsan ne derdin?',
+    ],
+  },
 ];
 
 /** Aşama aralarında nazik görevler. ARA_GOREVLERI[i] = i. aşamanın bitişinde. */
@@ -145,6 +188,11 @@ export const ARA_GOREVLERI = [
     'El ele tutuşun; uzaktaysanız birbirinize bir kalp gönderin. Bir dakika öyle kalın.',
     'Bir dakika boyunca gözlerinizi kaçırmadan birbirinize bakın.',
     'Şu an ne hissettiğinizi tek kelimeyle söyleyin.',
+  ],
+  [
+    'Birbirinize sevdiğiniz ortak bir anıyı tek cümleyle hatırlatın.',
+    'Bugün birbirinize minnettar olduğunuz bir şeyi söyleyin.',
+    'Birbirinize gülümseyin; aklınıza gelen ilk güzel kelimeyi söyleyin.',
   ],
 ];
 

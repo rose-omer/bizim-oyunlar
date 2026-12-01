@@ -1,0 +1,25 @@
+@import url('../_soru/soru.css');
+
+/* Aşk Destesi: kategori seçimi ve soru kartı. */
+.ds-kategoriler { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; }
+.ds-kat {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'e a' 'e s'; column-gap: 0.5rem; align-items: center;
+  min-height: 52px; padding: 0.45rem 0.7rem; border: 2px solid var(--line); border-radius: var(--radius, 14px);
+  background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.ds-kat[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ds-kat:disabled { opacity: 0.5; cursor: not-allowed; }
+.ds-kat-emoji { grid-area: e; font-size: 1.4rem; }
+.ds-kat-ad { grid-area: a; font-weight: 700; font-size: 0.95rem; }
+.ds-kat-say { grid-area: s; font-size: 0.8rem; color: var(--muted); }
+.ds-fav-mod { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+
+.ds-kart {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+  min-height: 16rem; padding: 1.5rem 1.25rem 2.5rem; text-align: center;
+  border: 2px solid var(--accent); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface));
+}
+.ds-kart-kat { font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.ds-kart-soru { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 1.1rem + 1vw, 1.75rem); line-height: 1.3; }
+.ds-ilk { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.btn.ds-kalp { position: absolute; right: 0.5rem; bottom: 0.5rem; font-size: 1.5rem; min-height: 44px; min-width: 44px; padding: 0; }

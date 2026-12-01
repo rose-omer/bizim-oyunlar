@@ -120,8 +120,10 @@ test('özel tema: temizlenir, 10 eşyadan azsa reddedilir', () => {
 });
 
 test('anahtar: hakem modülü tarayıcı deposuna yazmaz, durum ve oda mesajına girmez', () => {
-  const kod = readFileSync(new URL('../games/yirmi/hakem.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  assert.doesNotMatch(kod, /localStorage|sessionStorage|indexedDB|writeStore|room\.send|console\.[a-z]+\([^)]*anahtar/);
+  for (const yol of ['../games/yirmi/hakem.js', '../games/_soru/yz.js', '../games/_soru/yz-kart.js']) {
+    const kod = readFileSync(new URL(yol, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(kod, /localStorage|sessionStorage|indexedDB|writeStore|room\.send|console\.[a-z]+\([^)]*anahtar/, yol);
+  }
   const app = readFileSync(new URL('../games/yirmi/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /localStorage|sessionStorage|writeStore/);
   assert.doesNotMatch(JSON.stringify(yeni()), /sk-ant/);

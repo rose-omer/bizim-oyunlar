@@ -22,17 +22,17 @@ function answer(s) {
 test('kurulum: varsayılanlar ve config', () => {
   assert.deepEqual(PERS, [6, 12, 36]);
   assert.equal(DEFAULT_PER, 6);
-  assert.equal(STAGES, 3);
+  assert.equal(STAGES, 4);
   const s = initialState({ players: P });
   assert.equal(s.game, 'derin');
   assert.equal(s.phase, 'setup');
   assert.equal(s.per, 6);
   assert.equal(s.from, 0);
   assert.equal(reduce(s, { type: 'config', per: 7 }), s);
-  assert.equal(reduce(s, { type: 'config', from: 3 }), s);
+  assert.equal(reduce(s, { type: 'config', from: 4 }), s);
   assert.equal(reduce(s, { type: 'config', per: 6 }), s, 'değişiklik yoksa aynı nesne');
   assert.equal(reduce(s, { type: 'config', per: 36 }).per, 36);
-  assert.equal(reduce(s, { type: 'config', from: 2 }).from, 2);
+  assert.equal(reduce(s, { type: 'config', from: 3 }).from, 3);
 });
 
 test('start: seçilen aşamadan, o aşamanın sorularıyla başlar', () => {
@@ -99,14 +99,14 @@ test('aşama sonu ara ekranı; ikisi de "Hazırım" deyince sonraki aşama', () 
 });
 
 test('son aşama bitince end; özet sayar', () => {
-  let s = start({ per: 6, from: 1, seed: 3 });
+  let s = start({ per: 6, from: 2, seed: 3 });
   for (let i = 0; i < 6; i++) s = answer(s);
   s = reduce(reduce(s, { type: 'ready', by: 0 }), { type: 'ready', by: 1 });
   for (let i = 0; i < 5; i++) s = answer(s);
   s = reduce(s, { type: 'skip', idx: 5 });
   assert.equal(s.phase, 'end');
   const r = summary(s);
-  assert.deepEqual(r, { answered: 11, skipped: 1, stagesDone: 2, per: 6, from: 1 });
+  assert.deepEqual(r, { answered: 11, skipped: 1, stagesDone: 2, per: 6, from: 2 });
 });
 
 test('finish: erken bitirir; hiç soru geçmediyse kuruluma döner; restart', () => {

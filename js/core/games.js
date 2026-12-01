@@ -208,6 +208,14 @@ export const GAMES = [
     players: '2',
     minutes: '10–20 dk',
   },
+  {
+    id: 'deste',
+    title: 'Aşk Destesi',
+    emoji: '💌',
+    desc: '600+ soru kartı, 10 kategori. Kartı çevirin, ikiniz de cevaplayın; sevdiğinizi kalple saklayın.',
+    players: '1–2',
+    minutes: '10–40 dk',
+  },
 ];
 
 export function gameById(id) {

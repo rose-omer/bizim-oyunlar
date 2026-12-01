@@ -17,11 +17,11 @@ test('OYUN_GRUBU: her oyun tek grupta, harita yalnız var olan oyunları ve grup
   for (const g of GAMES) assert.ok(OYUN_GRUBU[g.id], `grupsuz oyun ${g.id}`);
 });
 
-test('grupla: 26 oyun 4 grupta, talimattaki sırayla', () => {
+test('grupla: 27 oyun 4 grupta, talimattaki sırayla', () => {
   const gr = grupla(GAMES);
-  assert.equal(GAMES.length, 26);
+  assert.equal(GAMES.length, 27);
   assert.deepEqual(gr.map((g) => g.ad), ['Tanışalım', 'Masa oyunları', 'Kelime ve zekâ', 'Birlikte yarat']);
-  assert.deepEqual(ids(gr[0].oyunlar), ['tanis', 'aynikafa', 'kimdaha', 'hicyaptin', 'derin', 'dogruluk', 'birdenona']);
+  assert.deepEqual(ids(gr[0].oyunlar), ['tanis', 'aynikafa', 'kimdaha', 'hicyaptin', 'derin', 'dogruluk', 'birdenona', 'deste']);
   assert.deepEqual(ids(gr[1].oyunlar), ['dama', 'tavla', 'satranc', 'dorttas', 'xox', 'amiral', 'pisti', 'mangala', 'kutu', 'reversi']);
   assert.deepEqual(ids(gr[2].oyunlar), ['kelime', 'duello', 'sudoku', 'hafiza', 'benkimim']);
   assert.deepEqual(ids(gr[3].oyunlar), ['yapboz', 'ciz', 'hikaye', 'yirmi']);

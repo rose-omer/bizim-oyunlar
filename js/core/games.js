@@ -224,6 +224,14 @@ export const GAMES = [
     players: '2',
     minutes: '10–20 dk',
   },
+  {
+    id: 'sessiz',
+    title: 'Sessiz Sinema',
+    emoji: '🎭',
+    desc: 'Telefon alnında ya da konuşmadan canlandır: süre bitmeden en çok kelimeyi bulun. Tek telefonla da oynanır.',
+    players: '1–2',
+    minutes: '10–20 dk',
+  },
 ];
 
 export function gameById(id) {

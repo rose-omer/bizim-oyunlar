@@ -1,0 +1,26 @@
+@import url('../_soru/soru.css');
+
+/* Sessiz Sinema: paket seçimi, büyük kelime, süre, Bildi/Pas. */
+.ss-paketler { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
+.ss-paket {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0.5rem 0.7rem;
+  border: 2px solid var(--line); border-radius: var(--radius, 14px); background: var(--surface);
+  color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.ss-paket[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ss-paket:disabled { opacity: 0.5; cursor: not-allowed; }
+.ss-egim { display: flex; gap: 0.5rem; align-items: center; justify-content: center; font-weight: 600; }
+
+.ss-ust { display: flex; justify-content: space-between; align-items: center; }
+.ss-sure { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; min-width: 3ch; }
+.ss-sure[data-az='true'] { color: var(--bad, #d33); }
+.ss-kelime-kart { display: grid; place-items: center; min-height: 40vh; text-align: center; border: 3px solid var(--accent); }
+.ss-kelime { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 1.5rem + 5vw, 4.5rem); line-height: 1.1; overflow-wrap: anywhere; }
+.ss-gizli { margin: 0; font-size: 1.3rem; font-weight: 600; }
+.ss-dugmeler { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.ss-dugmeler .btn { min-height: 72px; font-size: 1.3rem; font-weight: 700; }
+.ss-iyi { color: var(--good, #2a7); }
+.ss-kotu { color: var(--bad, #d33); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ss-kelime-kart { min-height: 55vh; }
+}

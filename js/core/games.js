@@ -184,6 +184,14 @@ export const GAMES = [
     players: '1–2',
     minutes: '10–30 dk',
   },
+  {
+    id: 'yirmi',
+    title: '20$ Challenge',
+    emoji: '💸',
+    desc: '20$ ile açık artırma: 10 eşyaya teklif verin, 5 eşyalık takım kurun. En iyi takımı yapay zekâ hakemi ya da siz seçin.',
+    players: '1–2',
+    minutes: '10–15 dk',
+  },
 ];
 
 export function gameById(id) {

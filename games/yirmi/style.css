@@ -1,0 +1,38 @@
+@import url('../_soru/soru.css');
+
+/* 20$ Challenge: tema seçimi, eşya kartı, teklif düğmeleri, takımlar. */
+.yr-temalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+.yr-tema {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0.5rem 0.7rem;
+  border: 2px solid var(--line); border-radius: var(--radius, 14px); background: var(--card, transparent);
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.yr-tema[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.yr-tema:disabled { opacity: 0.5; cursor: not-allowed; }
+.yr-tema-emoji { font-size: 1.4rem; flex: none; }
+.yr-tema-ad { font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+
+.yr-esya { text-align: center; padding-block: 1.2rem; }
+.yr-foto {
+  display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  margin: 0 auto 0.75rem; border-radius: var(--radius, 14px); background: var(--line);
+}
+.yr-kredi { margin: -0.5rem 0 0.5rem; font-size: 0.75rem; color: var(--muted); }
+.yr-kredi a { color: inherit; }
+.yr-kucuk { width: 48px; height: 32px; object-fit: cover; border-radius: 6px; flex: none; }
+.yr-esyalar li .yr-kucuk + span { flex: 1; }
+.yr-esya-emoji { font-size: 3.5rem; line-height: 1.1; }
+.yr-teklif { text-align: center; font-size: 1.15rem; font-weight: 700; margin: 0.5rem 0 0; }
+
+.yr-teklifler, .yr-oylar { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.yr-teklifler .btn { min-width: 4.5rem; }
+.yr-oylar .btn { flex: 1 1 10rem; }
+.yr-oylar .btn[aria-pressed='true'] { border-color: var(--accent); }
+
+.yr-takimlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.yr-takim-ad { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 1rem; margin: 0 0 0.5rem; }
+.yr-esyalar { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.yr-esyalar li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.95rem; }
+.yr-note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.yr-key-ok { margin: 0; font-weight: 600; }
+.yr-yorum p { margin: 0; }

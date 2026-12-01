@@ -15,7 +15,7 @@ export const OYUN_GRUBU = {
   tanis: 'tanisalim', aynikafa: 'tanisalim', kimdaha: 'tanisalim', hicyaptin: 'tanisalim', derin: 'tanisalim', dogruluk: 'tanisalim',
   dama: 'masa', tavla: 'masa', satranc: 'masa', dorttas: 'masa', xox: 'masa', amiral: 'masa', pisti: 'masa', mangala: 'masa', kutu: 'masa', reversi: 'masa',
   kelime: 'zeka', duello: 'zeka', sudoku: 'zeka', hafiza: 'zeka',
-  yapboz: 'yarat', ciz: 'yarat', hikaye: 'yarat',
+  yapboz: 'yarat', ciz: 'yarat', hikaye: 'yarat', yirmi: 'yarat',
 };
 
 const grupOf = (id) => GRUPLAR.find((g) => g.id === OYUN_GRUBU[id]) || DIGER;

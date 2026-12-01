@@ -232,6 +232,14 @@ export const GAMES = [
     players: '1–2',
     minutes: '10–20 dk',
   },
+  {
+    id: 'hokey',
+    title: 'Masa Hokeyi',
+    emoji: '🏒',
+    desc: 'Ahşap masada canlı hokey: tokmağını parmağınla sür, pulu rakibin kalesine sok. 7 gol atan kazanır.',
+    players: '2',
+    minutes: '3–10 dk',
+  },
 ];
 
 export function gameById(id) {

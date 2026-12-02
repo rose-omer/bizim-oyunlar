@@ -12,6 +12,7 @@ export const KALE = 0.34; // kale aralığı genişliği
 export const HEDEF = 7; // kazanmak için gol
 export const MAX_HIZ = 4.5; // pul, birim/sn
 export const TOKMAK_MAX = 7; // tokmak hızı sınırı (vuruş gücü)
+export const ARALIK = 115; // iki mesaj arası en az ms (oda sınırı saniyede 10)
 const SURTUNME = 0.55; // hız her saniye e^-0.55 ile çarpılır
 const DUVAR = 0.85; // duvardan sekme
 const VURUS = 0.95; // tokmaktan sekme

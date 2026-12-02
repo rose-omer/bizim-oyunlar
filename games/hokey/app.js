@@ -1,8 +1,8 @@
 // Masa Hokeyi: iki telefon, canlı. Fizik ./logic.js.
 // Koltuk: küçük clientId 0 (kalesi altta), büyük 1. Herkes kendi kalesini altta görür (koltuk 1 ekranı çevirir).
 // Yetki yarıya göre: pul kimin yarısındaysa o telefon hesaplar; vuruşta, yarı geçişinde ve arada bir gönderir.
-// Oda sınırı saniyede ~10 mesaj: tokmak ~7/sn, pul en çok ~4/sn + vuruş/geçiş.
-// Mesajlar (t): el {x,y} · pul {x,y,vx,vy} · gol {skor, yiyen, mac} · basla {mac} · merhaba · durum {mac, skor, pul}
+// Oda sınırı saniyede 10 mesaj: bütün gönderim tek sıradan, en az F.ARALIK ms arayla geçer (kritik > pul > tokmak).
+// Mesajlar (t): el {x,y} · pul {x,y,vx,vy,skor,mac} · pulsor · gol {skor,yiyen,mac} · basla {mac} · yeniden · merhaba · durum {mac,skor,pul}
 import { sfx } from '../../js/core/sound.js';
 import { celebrate } from '../../js/core/ui.js';
 import { logGame } from '../../js/core/db.js';
@@ -13,7 +13,7 @@ import * as F from './logic.js';
 const NS = 'hokey';
 const EL_MS = 140;
 const PUL_MS = 250;
-const VURUS_MS = 110;
+const SOR_MS = 1200; // pul karşı yarıda ve bu kadar süre haber yoksa durum iste
 const GOL_BEKLE = 1300;
 
 const app = document.getElementById('app');
@@ -39,6 +39,8 @@ let rakipHedef = { ...rakip };
 let sonEl = 0;
 let sonPul = 0;
 let sonVurus = -1e9;
+let sonPulAlindi = 0;
+let sonSor = 0;
 let gonderilenEl = null;
 let kapat = null;
 let parterBurada = !!partner();
@@ -156,8 +158,46 @@ function skorGoster() {
 function durumYaz(m) { durum.textContent = m || ''; durum.hidden = !m; }
 
 // ---- Ağ ----
-const gonder = (m) => (parterBurada ? room.send(m) : false);
-const pulGonder = (simdi) => { sonPul = simdi; gonder({ t: 'pul', x: pul.x, y: pul.y, vx: pul.vx, vy: pul.vy }); };
+// Oda saniyede en çok 10 mesaj kabul eder; fazlası düşer. Bütün gönderim bu sıradan geçer, en az ARALIK ms arayla.
+// Önce kritik mesajlar (gol, başla, yarı geçişi, vuruş…), sonra en yeni pul durumu, sonra en yeni tokmak yeri.
+const kuyruk = [];
+let bekleyenPul = null;
+let bekleyenEl = null;
+let elBekliyor = 0;
+let sonGonderim = -1e9;
+
+/** tur: 'kritik' (sıraya girer) | 'pul' | 'el' (yalnız en yenisi tutulur). */
+function gonder(m, tur = 'kritik') {
+  if (!parterBurada) return;
+  if (tur === 'el') { if (!bekleyenEl) elBekliyor = performance.now(); bekleyenEl = m; return; }
+  if (tur === 'pul') { bekleyenPul = m; return; }
+  if (m.t === 'pul') { // daha yeni pul durumu eskisinin yerini alır
+    for (let i = kuyruk.length - 1; i >= 0; i--) if (kuyruk[i].t === 'pul') kuyruk.splice(i, 1);
+    bekleyenPul = null;
+  }
+  kuyruk.push(m);
+}
+
+function bosalt(simdi = performance.now()) {
+  if (!parterBurada) { kuyruk.length = 0; bekleyenPul = null; bekleyenEl = null; return; }
+  if (simdi - sonGonderim < F.ARALIK) return;
+  let m = kuyruk.shift();
+  if (!m && bekleyenPul && !(bekleyenEl && simdi - elBekliyor > 300)) { m = bekleyenPul; bekleyenPul = null; }
+  if (!m && bekleyenEl) { m = bekleyenEl; bekleyenEl = null; }
+  if (!m && bekleyenPul) { m = bekleyenPul; bekleyenPul = null; }
+  if (!m) return;
+  sonGonderim = simdi;
+  room.send(m);
+}
+setInterval(() => bosalt(), 40); // sekme arka plandayken de sıra boşalsın
+
+const pulMesaji = () => ({ t: 'pul', x: pul.x, y: pul.y, vx: pul.vx, vy: pul.vy, skor, mac });
+function pulGonder(simdi, kritik) { sonPul = simdi; gonder(pulMesaji(), kritik ? 'kritik' : 'pul'); }
+
+function tokmakYerlestir() {
+  tokmak = { ...F.tokmakSinirla(seat, F.W / 2, seat === 0 ? F.H * 0.9 : F.H * 0.1), vx: 0, vy: 0 };
+  hedef = { x: tokmak.x, y: tokmak.y };
+}
 
 function yeniMac(id) {
   mac = id; skor = [0, 0]; bitti = null; bekleme = performance.now() + 800;
@@ -186,6 +226,17 @@ function golOldu(yiyen, yeniSkor) {
   if (kazanan !== -1) macBitti(kazanan);
 }
 
+/** Gol mesajı kaybolduysa: pul mesajındaki skor daha ilerideyse onu al. */
+function skorTamamla(m) {
+  if (m.mac !== mac || !Array.isArray(m.skor) || m.skor.length !== 2) return;
+  const s = m.skor.map((v) => Math.max(0, Math.floor(Number(v) || 0)));
+  if (s[0] + s[1] <= skor[0] + skor[1]) return;
+  skor = s;
+  skorGoster();
+  const kazanan = skor.findIndex((x) => x >= F.HEDEF);
+  if (kazanan !== -1) macBitti(kazanan);
+}
+
 function macBitti(kazanan) {
   if (bitti !== null) return;
   bitti = kazanan;
@@ -210,9 +261,13 @@ room.on('message', (m, from) => {
   if (m.t === 'el' && sayi(m.x) !== null && sayi(m.y) !== null) {
     rakipHedef = F.tokmakSinirla(1 - seat, m.x, m.y);
   } else if (m.t === 'pul' && [m.x, m.y, m.vx, m.vy].every((v) => sayi(v) !== null)) {
+    sonPulAlindi = performance.now();
+    skorTamamla(m);
     // Kendi yarımda yeni vurduysam eski mesajı yok say.
     if (F.sahip(pul.y) === seat && performance.now() - sonVurus < 400) return;
     pul = { x: m.x, y: m.y, vx: m.vx, vy: m.vy };
+  } else if (m.t === 'pulsor') {
+    pulGonder(performance.now(), true); // kopan durum: bendeki pulu gönder, karşı taraf benimser
   } else if (m.t === 'gol' && Array.isArray(m.skor) && m.mac === mac) {
     golOldu(m.yiyen, m.skor.map((v) => Math.max(0, Math.floor(Number(v) || 0))));
   } else if (m.t === 'basla' && typeof m.mac === 'string') {
@@ -234,7 +289,7 @@ room.on('message', (m, from) => {
 room.on('presence', (p) => {
   parterBurada = !!(p && p.page === NS);
   const yeni = koltuk();
-  if (yeni !== seat && p) { seat = yeni; tokmak = { ...F.tokmakSinirla(seat, F.W / 2, seat === 0 ? F.H * 0.9 : F.H * 0.1), vx: 0, vy: 0 }; hedef = { ...tokmak }; skorGoster(); }
+  if (yeni !== seat && p) { seat = yeni; tokmakYerlestir(); rakipHedef = F.tokmakSinirla(1 - seat, F.W / 2, seat === 0 ? F.H * 0.1 : F.H * 0.9); skorGoster(); }
   if (!parterBurada) durumYaz(`${partner()?.name || 'Sevgilin'} ayrıldı. Dönünce devam.`);
   else {
     durumYaz('');
@@ -261,18 +316,20 @@ let onceki = performance.now();
 function kare(simdi) {
   requestAnimationFrame(kare); // hata olsa da döngü sürsün
   if (!doku?.width || !doku?.height) { boyutla(); if (!doku?.width) return; }
-  const dt = Math.min(0.05, (simdi - onceki) / 1000);
-  onceki = simdi;
+  // rAF zaman damgası ilk karede performance.now()'dan önce olabilir: eksi süre tokmağı NaN yapıyordu.
+  const dt = Math.max(0, Math.min(0.05, (simdi - onceki) / 1000));
+  onceki = Math.max(onceki, simdi);
 
   // Yerel tokmak: hedefe hız sınırıyla gider.
+  if (![tokmak.x, tokmak.y, hedef.x, hedef.y].every(Number.isFinite)) tokmakYerlestir();
   const t = F.tokmakSinirla(seat, hedef.x, hedef.y);
   let dx = t.x - tokmak.x; let dy = t.y - tokmak.y;
   const d = Math.hypot(dx, dy); const max = F.TOKMAK_MAX * dt;
-  if (d > max) { dx *= max / d; dy *= max / d; }
-  tokmak = { x: tokmak.x + dx, y: tokmak.y + dy, vx: dt ? dx / dt : 0, vy: dt ? dy / dt : 0 };
+  if (d > max && d > 0) { dx *= max / d; dy *= max / d; }
+  tokmak = { x: tokmak.x + dx, y: tokmak.y + dy, vx: dt > 0 ? dx / dt : 0, vy: dt > 0 ? dy / dt : 0 };
   if (simdi - sonEl > EL_MS && (!gonderilenEl || Math.hypot(tokmak.x - gonderilenEl.x, tokmak.y - gonderilenEl.y) > 0.004)) {
     sonEl = simdi; gonderilenEl = { x: tokmak.x, y: tokmak.y };
-    gonder({ t: 'el', x: +tokmak.x.toFixed(4), y: +tokmak.y.toFixed(4) });
+    gonder({ t: 'el', x: +tokmak.x.toFixed(4), y: +tokmak.y.toFixed(4) }, 'el');
   }
 
   // Rakip tokmak: son bilinen yere yumuşak kayar.
@@ -298,9 +355,13 @@ function kare(simdi) {
       const gecti = benimki && F.sahip(r.pul.y) !== seat;
       pul = r.pul;
       if (r.vurus) { sonVurus = simdi; sfx('tap'); }
-      if (benimki && (gecti || (r.vurus && simdi - sonPul > VURUS_MS) || (simdi - sonPul > PUL_MS && Math.hypot(pul.vx, pul.vy) > 0.01))) pulGonder(simdi);
+      if (gecti || (benimki && r.vurus)) pulGonder(simdi, true); // yarı değişimi ve vuruş kaybolmamalı
+      else if (benimki && simdi - sonPul > (Math.hypot(pul.vx, pul.vy) > 0.01 ? PUL_MS : 1000)) pulGonder(simdi, false);
+      // Pul karşı yarıdaysa ve sahibinden uzun süre haber yoksa (kopan mesaj): durumunu iste.
+      if (!benimki && simdi - sonPulAlindi > SOR_MS && simdi - sonSor > SOR_MS) { sonSor = simdi; gonder({ t: 'pulsor' }); }
     }
   }
+  bosalt(simdi);
   ciz();
 }
 

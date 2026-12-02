@@ -1,7 +1,7 @@
 // Masa Hokeyi: iki telefon, canlı. Fizik ./logic.js.
 // Koltuk: küçük clientId 0 (kalesi altta), büyük 1. Herkes kendi kalesini altta görür (koltuk 1 ekranı çevirir).
 // Yetki yarıya göre: pul kimin yarısındaysa o telefon hesaplar; vuruşta, yarı geçişinde ve arada bir gönderir.
-// Oda sınırı saniyede 10 mesaj: bütün gönderim tek sıradan, en az F.ARALIK ms arayla geçer (kritik > pul > tokmak).
+// Oda sınırı saniyede 10 mesaj; az mesaj için yalnız olaylar gider: vuruş, yarı geçişi, gol, tokmak (~3/sn), seyrek pul düzeltmesi.
 // Mesajlar (t): el {x,y} · pul {x,y,vx,vy,skor,mac} · pulsor · gol {skor,yiyen,mac} · basla {mac} · yeniden · merhaba · durum {mac,skor,pul}
 import { sfx } from '../../js/core/sound.js';
 import { celebrate } from '../../js/core/ui.js';
@@ -11,9 +11,10 @@ import { boot, h, goLobby, loadingScreen } from '../_soru/view.js';
 import * as F from './logic.js';
 
 const NS = 'hokey';
-const EL_MS = 140;
-const PUL_MS = 250;
-const SOR_MS = 1200; // pul karşı yarıda ve bu kadar süre haber yoksa durum iste
+const EL_MS = 330; // rakibin tokmağı yalnız görüntü: saniyede ~3 yeter, arası yumuşak kayar
+const PUL_MS = 1000; // pul giderken düzeltme aralığı (fizik iki telefonda aynı)
+const BOS_MS = 4000; // pul dururken düzeltme aralığı
+const SOR_MS = 5000; // pul karşı yarıda ve bu kadar süre haber yoksa durum iste
 const GOL_BEKLE = 1300;
 
 const app = document.getElementById('app');
@@ -41,6 +42,7 @@ let sonPul = 0;
 let sonVurus = -1e9;
 let sonPulAlindi = 0;
 let sonSor = 0;
+let kaledeBekliyor = 0; // pul rakibin kalesinde, gol kararı bekleniyor (ms)
 let gonderilenEl = null;
 let kapat = null;
 let parterBurada = !!partner();
@@ -327,7 +329,7 @@ function kare(simdi) {
   const d = Math.hypot(dx, dy); const max = F.TOKMAK_MAX * dt;
   if (d > max && d > 0) { dx *= max / d; dy *= max / d; }
   tokmak = { x: tokmak.x + dx, y: tokmak.y + dy, vx: dt > 0 ? dx / dt : 0, vy: dt > 0 ? dy / dt : 0 };
-  if (simdi - sonEl > EL_MS && (!gonderilenEl || Math.hypot(tokmak.x - gonderilenEl.x, tokmak.y - gonderilenEl.y) > 0.004)) {
+  if (simdi - sonEl > EL_MS && (!gonderilenEl || Math.hypot(tokmak.x - gonderilenEl.x, tokmak.y - gonderilenEl.y) > 0.012)) {
     sonEl = simdi; gonderilenEl = { x: tokmak.x, y: tokmak.y };
     gonder({ t: 'el', x: +tokmak.x.toFixed(4), y: +tokmak.y.toFixed(4) }, 'el');
   }
@@ -349,17 +351,22 @@ function kare(simdi) {
         gonder({ t: 'gol', skor: s, yiyen: seat, mac });
         golOldu(seat, s);
       } else {
+        if (!kaledeBekliyor) kaledeBekliyor = simdi;
         pul = { ...pul, vx: 0, vy: 0 }; // rakibin kalesi: kararı o verir
       }
     } else {
+      kaledeBekliyor = 0;
       const gecti = benimki && F.sahip(r.pul.y) !== seat;
       pul = r.pul;
       if (r.vurus) { sonVurus = simdi; sfx('tap'); }
-      if (gecti || (benimki && r.vurus)) pulGonder(simdi, true); // yarı değişimi ve vuruş kaybolmamalı
-      else if (benimki && simdi - sonPul > (Math.hypot(pul.vx, pul.vy) > 0.01 ? PUL_MS : 1000)) pulGonder(simdi, false);
-      // Pul karşı yarıdaysa ve sahibinden uzun süre haber yoksa (kopan mesaj): durumunu iste.
-      if (!benimki && simdi - sonPulAlindi > SOR_MS && simdi - sonSor > SOR_MS) { sonSor = simdi; gonder({ t: 'pulsor' }); }
+      // İki telefon aynı fiziği hesaplar; yalnız yönü değiştiren olay (vuruş, yarı geçişi) gerekir.
+      // Arada bir düzeltme: pul giderken PUL_MS, dururken BOS_MS.
+      if (gecti || (benimki && r.vurus)) pulGonder(simdi, true);
+      else if (benimki && simdi - sonPul > (Math.hypot(pul.vx, pul.vy) > 0.01 ? PUL_MS : BOS_MS)) pulGonder(simdi, false);
     }
+    // Kopan mesaj: pul karşı yarıda ve uzun süre haber yoksa ya da rakibin kalesinde gol kararı gelmediyse durumu iste.
+    const sor = !benimki && (simdi - sonPulAlindi > SOR_MS || (kaledeBekliyor && simdi - kaledeBekliyor > 1500));
+    if (sor && simdi - sonSor > 1500) { sonSor = simdi; gonder({ t: 'pulsor' }); }
   }
   bosalt(simdi);
   ciz();
